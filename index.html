@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Банковская карта</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#eef5fb;
+    padding:30px;
+}
+
+.container{
+    display:flex;
+    gap:50px;
+    align-items:flex-start;
+}
+
+form{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    width:320px;
+}
+
+input, select, button{
+    padding:10px;
+    font-size:16px;
+}
+
+.card{
+    width:360px;
+    height:210px;
+    border-radius:18px;
+    background:linear-gradient(135deg,#2d3436,#636e72);
+    color:white;
+    padding:20px;
+    position:relative;
+    box-sizing:border-box;
+}
+
+.bankLogo{
+    font-size:26px;
+    font-weight:bold;
+}
+
+.cardNumber{
+    margin-top:45px;
+    font-size:24px;
+    letter-spacing:3px;
+}
+
+.bottom{
+    position:absolute;
+    bottom:20px;
+    width:90%;
+    display:flex;
+    justify-content:space-between;
+}
+
+.owner{
+    text-transform:uppercase;
+}
+
+.systemLogo{
+    font-size:28px;
+    font-weight:bold;
+    color:#ffd700;
+}
+
+table{
+    margin-top:35px;
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #777;
+    padding:10px;
+    text-align:center;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<form id="cardForm">
+
+<input
+type="text"
+name="bank"
+placeholder="Название банка"
+required
+>
+
+<select name="system">
+
+<option value="">Платежная система</option>
+<option>VISA</option>
+<option>MasterCard</option>
+<option>МИР</option>
+
+</select>
+
+<input
+type="text"
+name="number"
+placeholder="Номер карты (16 цифр)"
+maxlength="16"
+required
+>
+
+<input
+type="text"
+name="owner"
+placeholder="Имя держателя"
+required
+>
+
+<input
+type="month"
+name="date"
+required
+>
+
+<button type="submit">
+Отправить
+</button>
+
+<button type="reset">
+Очистить
+</button>
+
+</form>
+
+<div class="card">
+
+<div class="bankLogo">
+BANK
+</div>
+
+<div class="cardNumber">
+0000 0000 0000 0000
+</div>
+
+<div class="bottom">
+
+<div>
+
+<div class="owner">
+CARD HOLDER
+</div>
+
+<div class="date">
+00/00
+</div>
+
+</div>
+
+<div class="systemLogo">
+VISA
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Банк</th>
+<th>Система</th>
+<th>Номер</th>
+<th>Держатель</th>
+<th>Срок</th>
+</tr>
+
+</thead>
+
+<tbody id="tableBody">
+
+</tbody>
+
+</table>
+
+<script>
+
+const form = document.forms.cardForm;
+
+const bankLogo = document.querySelector(".bankLogo");
+const cardNumber = document.querySelector(".cardNumber");
+const owner = document.querySelector(".owner");
+const date = document.querySelector(".date");
+const systemLogo = document.querySelector(".systemLogo");
+
+function updateCard(){
+
+    bankLogo.innerText =
+    form.elements.bank.value || "BANK";
+
+    systemLogo.innerText =
+    form.elements.system.value || "VISA";
+
+    let number =
+    form.elements.number.value;
+
+    number =
+    number.replace(/(.{4})/g,"$1 ");
+
+    cardNumber.innerText =
+    number || "0000 0000 0000 0000";
+
+    owner.innerText =
+    form.elements.owner.value ||
+    "CARD HOLDER";
+
+    let cardDate =
+    form.elements.date.value;
+
+    if(cardDate){
+
+        let parts =
+        cardDate.split("-");
+
+        date.innerText =
+        parts[1]+"/"+parts[0];
+
+    }else{
+
+        date.innerText = "00/00";
+
+    }
+
+}
+
+for(let i=0;i<form.elements.length;i++){
+
+    form.elements[i].addEventListener(
+        "input",
+        updateCard
+    );
+
+}
+
+form.addEventListener(
+"submit",
+function(e){
+
+    e.preventDefault();
+
+    const row =
+    document.createElement("tr");
+
+    row.innerHTML = `
+
+    <td>${form.elements.bank.value}</td>
+    <td>${form.elements.system.value}</td>
+    <td>${form.elements.number.value}</td>
+    <td>${form.elements.owner.value}</td>
+    <td>${date.innerText}</td>
+
+    `;
+
+    document
+    .getElementById("tableBody")
+    .append(row);
+
+    form.reset();
+
+    bankLogo.innerText="BANK";
+    systemLogo.innerText="VISA";
+    cardNumber.innerText=
+    "0000 0000 0000 0000";
+    owner.innerText=
+    "CARD HOLDER";
+    date.innerText="00/00";
+
+});
+
+</script>
+
+</body>
+</html>
